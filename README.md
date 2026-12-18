@@ -26,6 +26,15 @@ Both heroes start at **30 HP**.
   Kind Rain draws cards, Solar Blessing buffs your whole board +2/+2.
 - Score grows as you damage the Witch and wilt her spirits; winning adds a bonus for
   HP left. First hero to 0 HP loses.
+- **Keywords**: 🛡 **Taunt** spirits must be attacked first; ⚡ **Swift** spirits attack
+  the turn they sprout; 🩸 **Lifesteal** heals your hero for the damage dealt;
+  ✿ **Battlecries** fire on summon (Dusk Owl draws, Bloom Stag heals 4, Verdant Dragon
+  breathes 2 damage over every enemy spirit).
+- **Hero power**: Bloom restores 3 HP for ◆2, once per turn — the Witch uses hers too.
+- **Three difficulties** on the title screen (Sprout / Gardener / Thornlord) change the
+  Witch's HP and how sharply she trades, removes threats and hunts for lethal.
+- The end screen reports your final score plus spirits summoned, damage dealt and
+  thorns slain. Sound can be toggled with the ♪ button.
 
 Keyboard: `1`–`7` play a card, `Enter` end turn, `Esc` cancel targeting.
 

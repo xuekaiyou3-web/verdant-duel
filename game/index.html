@@ -170,6 +170,51 @@
   .statBox .v{font-size:38px; font-weight:900; color:var(--gold);}
   .statBox .k{font-size:12px; letter-spacing:2.5px; color:var(--dim); margin-top:4px;}
   .keys{margin-top:22px; font-size:13.5px; color:var(--dim);}
+  /* keyword ribbon + taunt shield */
+  .kw{position:absolute; left:50%; top:61px; transform:translateX(-50%); z-index:4; white-space:nowrap;
+    font-size:9.5px; font-weight:900; letter-spacing:1.2px; color:#fff; padding:2.5px 9px; border-radius:999px;
+    background:linear-gradient(180deg,#3f7a4d,#1d5c38); border:1.5px solid #d9f7c4; box-shadow:0 3px 8px rgba(0,0,0,.4);}
+  .kw.swift{background:linear-gradient(180deg,#f5a623,#c96a08); border-color:#ffe9a8;}
+  .kw.drain{background:linear-gradient(180deg,#b03a5b,#7a1f3d); border-color:#ffc4d6;}
+  .card.taunt{border-color:#5b8a72; box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 0 0 3px rgba(91,138,114,.85), 0 0 16px rgba(120,200,160,.4);}
+  .card.taunt::before{content:"🛡"; position:absolute; top:-13px; right:-11px; z-index:5; font-size:19px;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));}
+  /* foil shine sweep on rare / legendary */
+  .card.rare::after,.card.legend::after{content:""; position:absolute; inset:0; border-radius:12px; z-index:2; pointer-events:none;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.5) 47%,rgba(255,216,115,.35) 53%,transparent 68%);
+    background-size:260% 100%; animation:foil 3.4s ease-in-out infinite;}
+  @keyframes foil{0%,55%{background-position:130% 0}90%,100%{background-position:-60% 0}}
+  .card .art{position:relative;}
+  .card .art::before{content:""; position:absolute; inset:-30%;
+    background:repeating-conic-gradient(from 0deg at 50% 55%, rgba(255,255,255,.20) 0 7deg, transparent 7deg 16deg);}
+  .card .art svg{position:relative; z-index:1;}
+  /* attack lunge + death wilt + particles */
+  .card.lungeUp{animation:lungeUp .42s ease-in-out;}
+  .card.lungeDown{animation:lungeDown .42s ease-in-out;}
+  @keyframes lungeUp{38%{transform:translateY(-34px) scale(1.09) rotate(-2deg)}}
+  @keyframes lungeDown{38%{transform:translateY(34px) scale(1.09) rotate(2deg)}}
+  .particle{position:absolute; z-index:31; width:9px; height:9px; border-radius:60% 0 60% 0; pointer-events:none;
+    animation:burst .75s ease-out forwards;}
+  @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(.3); opacity:0}}
+  #field::after{content:""; position:absolute; inset:0; border-radius:26px; pointer-events:none;
+    background:radial-gradient(620px 260px at 50% 50%, transparent 55%, rgba(0,0,0,.34) 100%);}
+  #turnBanner.pop{animation:bannerPop .5s cubic-bezier(.2,1.8,.4,1);}
+  @keyframes bannerPop{from{transform:translate(-50%,-50%) scale(.6); opacity:0}}
+  /* hero power + difficulty + sound */
+  #heroPower{position:absolute; right:46px; bottom:238px; z-index:12; width:74px; height:74px; border-radius:50%;
+    border:3px solid var(--gold); cursor:pointer; color:#10331f; font:900 12px/1.25 inherit; letter-spacing:.4px;
+    background:radial-gradient(circle at 35% 30%,#c9f7d8,#39d98a 65%,#1d9e63);
+    box-shadow:0 10px 22px rgba(0,0,0,.5), 0 0 20px rgba(57,217,138,.45); transition:transform .12s, filter .12s;}
+  #heroPower:hover:not(:disabled){transform:scale(1.07);}
+  #heroPower:disabled{filter:grayscale(.85) brightness(.65); cursor:default; box-shadow:0 8px 16px rgba(0,0,0,.5);}
+  #heroPower .costTag{display:block; font-size:11px; color:#0b4d8f; font-weight:900;}
+  .diffRow{display:flex; gap:12px; margin-top:20px;}
+  .diffBtn{border:2px solid rgba(159,216,180,.5); background:rgba(8,46,32,.75); color:var(--dim); cursor:pointer;
+    font:800 15px/1 inherit; padding:11px 22px; border-radius:999px; transition:all .15s;}
+  .diffBtn.on{border-color:var(--gold); color:var(--gold); background:rgba(90,64,8,.55); box-shadow:0 0 18px rgba(255,216,115,.35);}
+  #soundBtn{position:absolute; right:26px; top:126px; z-index:13; width:42px; height:42px; border-radius:50%;
+    border:1.5px solid rgba(159,216,180,.45); background:rgba(4,23,15,.65); color:var(--ink); font-size:18px; cursor:pointer;}
+  #endSub{font-size:15px; letter-spacing:2.5px; max-width:1060px; line-height:1.65;}
   kbd{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.3); border-bottom-width:3px; border-radius:6px;
     padding:1px 8px; font-family:inherit; font-weight:700; color:var(--ink);}
 </style>
@@ -209,6 +254,8 @@
       <div class="boardRow" id="playerRow"></div>
     </div>
 
+    <button id="soundBtn" title="Toggle sound">♪</button>
+    <button id="heroPower" title="Hero Power — Bloom: restore 3 HP to your hero (2 mana, once per turn)">✿ BLOOM<span class="costTag">◆ 2 mana</span></button>
     <div id="hint">Click a card to play it. Click a <b>glowing spirit</b>, then a target, to attack.</div>
     <button id="endTurn">End Turn ⏵</button>
     <div id="playerHand"></div>
@@ -239,7 +286,14 @@
       <div class="titleCards" id="titleCards"></div>
       <div class="howto">Summon <b>garden spirits</b> with mana ◆, grow your board, and strike the
         <b>Bramble Witch</b> down from <b>30 HP</b> before her thorns take your garden.
-        Spirits rest the turn they sprout — then they glow green and can attack.</div>
+        Spirits rest the turn they sprout — then they glow green and can attack.
+        <b>🛡 Taunt</b> spirits must be attacked first · <b>⚡ Swift</b> strikes at once ·
+        <b>✿ Battlecries</b> trigger when summoned · your <b>Bloom</b> hero power heals 3 for ◆2.</div>
+      <div class="diffRow" id="diffRow">
+        <button class="diffBtn" data-diff="easy">🌱 Sprout</button>
+        <button class="diffBtn on" data-diff="normal">🌿 Gardener</button>
+        <button class="diffBtn" data-diff="hard">🌳 Thornlord</button>
+      </div>
       <button class="bigBtn" id="startBtn">✿ Start Duel</button>
       <div class="keys"><kbd>1</kbd>–<kbd>7</kbd> play card &nbsp; <kbd>Enter</kbd> end turn &nbsp; <kbd>Esc</kbd> cancel</div>
     </div>
@@ -293,14 +347,14 @@ const BG = {leaf:"linear-gradient(160deg,#b8f0c9,#57a773)", sky:"linear-gradient
   rose:"linear-gradient(160deg,#ffd9e8,#ff9ecb)", bark:"linear-gradient(160deg,#e8cf9f,#a97c50)"};
 const POOL = [
   {id:"sprout", name:"Sprout Sprite", cost:1, atk:2, hp:1, art:"sprout", bg:"leaf", text:"Quick to sprout, quicker to poke."},
-  {id:"shroom", name:"Capcap Shroom", cost:2, atk:2, hp:3, art:"shroom", bg:"rose", text:"Sturdy little mushroom guard."},
-  {id:"bee",    name:"Honey Lancer",  cost:2, atk:3, hp:2, art:"bee",    bg:"sun",  text:"Stings first, asks never."},
-  {id:"frog",   name:"Pond Croaker",  cost:3, atk:3, hp:4, art:"frog",   bg:"sky",  text:"Ribbit. That is the whole plan."},
-  {id:"fox",    name:"Ember Fox",     cost:3, atk:4, hp:3, art:"fox",    bg:"sun",  text:"Runs through dry grass, grinning."},
-  {id:"owl",    name:"Dusk Owl",      cost:4, atk:4, hp:5, art:"owl",    bg:"dusk", text:"Sees every thorn before it lands."},
-  {id:"deer",   name:"Bloom Stag",    cost:5, atk:5, hp:6, art:"deer",   bg:"leaf", rare:1, text:"Flowers open where it steps."},
-  {id:"turtle", name:"Mossback Titan",cost:6, atk:4, hp:9, art:"turtle", bg:"leaf", rare:1, text:"A hill that decided to walk."},
-  {id:"dragon", name:"Verdant Dragon",cost:8, atk:8, hp:8, art:"dragon", bg:"leaf", legend:1, text:"The garden's oldest secret."},
+  {id:"shroom", name:"Capcap Shroom", cost:2, atk:2, hp:4, art:"shroom", bg:"rose", kw:["taunt"], text:"Taunt. A sturdy mushroom guard."},
+  {id:"bee",    name:"Honey Lancer",  cost:2, atk:3, hp:2, art:"bee",    bg:"sun",  kw:["swift"], text:"Swift — can attack at once."},
+  {id:"frog",   name:"Pond Croaker",  cost:3, atk:3, hp:4, art:"frog",   bg:"sky",  kw:["taunt"], text:"Taunt. Ribbit. That is the whole plan."},
+  {id:"fox",    name:"Ember Fox",     cost:3, atk:4, hp:3, art:"fox",    bg:"sun",  kw:["drain"], text:"Lifesteal — its damage heals your hero."},
+  {id:"owl",    name:"Dusk Owl",      cost:4, atk:4, hp:5, art:"owl",    bg:"dusk", kw:["cry"], text:"Battlecry: draw a card."},
+  {id:"deer",   name:"Bloom Stag",    cost:5, atk:5, hp:6, art:"deer",   bg:"leaf", rare:1, kw:["cry"], text:"Battlecry: restore 4 HP to your hero."},
+  {id:"turtle", name:"Mossback Titan",cost:6, atk:4, hp:10, art:"turtle", bg:"leaf", rare:1, kw:["taunt"], text:"Taunt. A hill that decided to walk."},
+  {id:"dragon", name:"Verdant Dragon",cost:8, atk:8, hp:8, art:"dragon", bg:"leaf", legend:1, kw:["cry"], text:"Battlecry: deal 2 damage to all enemy spirits."},
   {id:"bolt",   name:"Sunbolt",       cost:2, spell:"damage", n:3, art:"bolt",  bg:"sun",  text:"Deal 3 damage to any target."},
   {id:"thorn",  name:"Thorn Lash",    cost:1, spell:"damage", n:2, art:"thorn", bg:"leaf", text:"Deal 2 damage to any target."},
   {id:"bloom",  name:"Second Bloom",  cost:3, spell:"heal",   n:6, art:"bloom", bg:"rose", text:"Restore 6 HP to your hero."},
@@ -318,11 +372,12 @@ function buildDeck(){
 // ---------- state ----------
 let uid = 1;
 const S = {
-  phase:"title", round:1, score:0, busy:false,
+  phase:"title", round:1, score:0, busy:false, diff:"normal", sound:true,
+  stats:{summoned:0, dealt:0, slain:0},
   player:null, enemy:null, selected:null, targetingSpell:null
 };
 function newSide(isPlayer){
-  return { isPlayer, hp:30, maxHp:30, mana:0, maxMana:0, deck:buildDeck(), hand:[], board:[], fatigue:0 };
+  return { isPlayer, hp:30, maxHp:30, mana:0, maxMana:0, deck:buildDeck(), hand:[], board:[], fatigue:0, powerUsed:false };
 }
 function draw(side, n){
   for (let i = 0; i < n; i++){
@@ -339,6 +394,7 @@ function log(msg){
 // ---------- sound (tiny WebAudio blips, no files) ----------
 let AC = null;
 function beep(freq, dur, type){
+  if (!S.sound) return;
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const o = AC.createOscillator(), g = AC.createGain();
@@ -354,7 +410,8 @@ const $ = id => document.getElementById(id);
 function cardEl(card, opts){
   opts = opts || {};
   const el = document.createElement("div");
-  el.className = "card" + (card.spell ? " spell" : "") + (card.legend ? " legend" : card.rare ? " rare" : "");
+  el.className = "card" + (card.spell ? " spell" : "") + (card.legend ? " legend" : card.rare ? " rare" : "")
+    + (card.kw && card.kw.includes("taunt") ? " taunt" : "");
   if (opts.cls) el.className += " " + opts.cls;
   const rarity = card.legend ? "★★★" : card.rare ? "★★" : "★";
   el.innerHTML =
@@ -363,6 +420,8 @@ function cardEl(card, opts){
     '<div class="art" style="background:' + BG[card.bg] + '">' + ART[card.art] + '</div>' +
     '<div class="cname">' + card.name + '</div>' +
     '<div class="ctext">' + card.text + '</div>' +
+    (card.kw && card.kw.length ? '<div class="kw ' + card.kw[0] + '">' +
+      ({taunt:"🛡 TAUNT", swift:"⚡ SWIFT", drain:"🩸 LIFESTEAL", cry:"✿ BATTLECRY"})[card.kw[0]] + '</div>' : "") +
     (card.spell ? "" :
       '<div class="stat atk">' + card.atk + '</div>' +
       '<div class="stat hps' + (card.hp < card.maxHp ? " hurt" : "") + '">' + card.hp + '</div>');
@@ -417,6 +476,7 @@ function render(){
   });
 
   $("endTurn").disabled = S.phase !== "player" || S.busy;
+  $("heroPower").disabled = !(S.phase === "player" && !S.busy && !P.powerUsed && P.mana >= 2 && P.hp < P.maxHp);
   $("turnBanner").textContent =
     S.phase === "player" ? "✿ Your turn — round " + S.round :
     S.phase === "enemy" ? "✿ Bramble Witch is thinking…" : "";
@@ -459,6 +519,22 @@ function floatText(anchorEl, text, cls){
   $("board").appendChild(d);
   setTimeout(() => d.remove(), 1050);
 }
+function burst(anchorEl, colors){
+  if (!anchorEl) return;
+  const board = $("board").getBoundingClientRect(), r = anchorEl.getBoundingClientRect();
+  const scale = board.width / 1280;
+  const cx = (r.left - board.left) / scale + r.width / scale / 2;
+  const cy = (r.top - board.top) / scale + r.height / scale / 2;
+  for (let i = 0; i < 12; i++){
+    const d = document.createElement("div"); d.className = "particle";
+    const a = (i / 12) * 6.283 + rnd() * .5, dist = 42 + rnd() * 58;
+    d.style.left = cx + "px"; d.style.top = cy + "px";
+    d.style.background = colors[i % colors.length];
+    d.style.setProperty("--dx", Math.cos(a) * dist + "px");
+    d.style.setProperty("--dy", (Math.sin(a) * dist - 26) + "px");
+    $("board").appendChild(d); setTimeout(() => d.remove(), 800);
+  }
+}
 function findCardEl(card){
   return document.querySelector('.card[data-uid="' + card.uid + '"]');
 }
@@ -477,10 +553,10 @@ function damageCreature(owner, card, n){
   card.hp -= n;
   floatText(findCardEl(card), "−" + n);
   const el = findCardEl(card);
-  if (el){ el.classList.add("hit"); }
+  if (el){ el.classList.add("hit"); burst(el, ["#ff8a7a","#ffd873","#7fe6ae"]); }
   if (card.hp <= 0){
     owner.board = owner.board.filter(c => c !== card);
-    if (!owner.isPlayer) S.score += 25 + card.cost * 5;
+    if (!owner.isPlayer){ S.score += 25 + card.cost * 5; S.stats.slain++; }
     log(card.name + " wilts away");
     beep(120, .25, "triangle");
   }
@@ -488,6 +564,14 @@ function damageCreature(owner, card, n){
 function attack(attackerSide, attacker, targetSide, targetCard){
   attacker.canAttack = false;
   beep(520, .12, "square");
+  const aEl = findCardEl(attacker);
+  if (aEl){ aEl.classList.add(attackerSide.isPlayer ? "lungeUp" : "lungeDown"); }
+  if (attackerSide.isPlayer) S.stats.dealt += attacker.atk;
+  if (attacker.kw && attacker.kw.includes("drain") && attackerSide.hp < attackerSide.maxHp){
+    attackerSide.hp = Math.min(attackerSide.maxHp, attackerSide.hp + attacker.atk);
+    floatText(attackerSide.isPlayer ? $("playerPortrait") : $("enemyPortrait"), "+" + attacker.atk, "healFloat");
+    log(attacker.name + " drains " + attacker.atk + " HP 🩸");
+  }
   if (targetCard){
     log(attacker.name + " strikes " + targetCard.name);
     damageCreature(targetSide, targetCard, attacker.atk);
@@ -515,11 +599,26 @@ function castSpell(side, foe, card, targetCard, targetHero){
   }
 }
 function summon(side, card){
-  card.uid = uid++; card.maxHp = card.hp; card.sick = true; card.canAttack = false; card.justSummoned = true;
+  card.uid = uid++; card.maxHp = card.hp; card.justSummoned = true;
+  const swift = card.kw && card.kw.includes("swift");
+  card.sick = !swift; card.canAttack = !!swift;
   side.board.push(card);
-  log((side.isPlayer ? "You summon " : "Witch summons ") + card.name);
+  if (side.isPlayer) S.stats.summoned++;
+  log((side.isPlayer ? "You summon " : "Witch summons ") + card.name + (swift ? " ⚡" : ""));
   beep(440, .15);
+  const foe = side.isPlayer ? S.enemy : S.player;
+  if (card.id === "owl"){ draw(side, 1); log("Dusk Owl foresees — draw a card"); }
+  else if (card.id === "deer"){
+    side.hp = Math.min(side.maxHp, side.hp + 4);
+    floatText(side.isPlayer ? $("playerPortrait") : $("enemyPortrait"), "+4", "healFloat");
+    log("Bloom Stag restores 4 HP ✿");
+  } else if (card.id === "dragon"){
+    log("Verdant Dragon breathes thorns — 2 to all enemy spirits!");
+    foe.board.slice().forEach(c => damageCreature(foe, c, 2));
+    beep(196, .4, "sawtooth");
+  }
 }
+function tauntsOf(side){ return side.board.filter(c => c.kw && c.kw.includes("taunt")); }
 
 // ---------- player actions ----------
 function playFromHand(i){
@@ -554,6 +653,8 @@ function clickBoardCard(side, card){
     render(); return;
   }
   if (S.selected){
+    const taunts = tauntsOf(S.enemy);
+    if (taunts.length && !taunts.includes(card)){ log("🛡 A Taunt spirit blocks the way!"); beep(140, .12, "square"); return; }
     const atk = S.selected; S.selected = null;
     attack(S.player, atk, S.enemy, card);
   }
@@ -569,11 +670,32 @@ $("enemyPortrait").addEventListener("click", () => {
     render(); return;
   }
   if (S.selected){
+    if (tauntsOf(S.enemy).length){ log("🛡 A Taunt spirit blocks the way!"); beep(140, .12, "square"); return; }
     const atk = S.selected; S.selected = null;
     attack(S.player, atk, S.enemy, null);
   }
 });
 $("endTurn").addEventListener("click", () => { if (S.phase === "player" && !S.busy) enemyTurn(); });
+$("heroPower").addEventListener("click", () => {
+  const P = S.player;
+  if (S.phase !== "player" || S.busy || P.powerUsed || P.mana < 2) return;
+  P.mana -= 2; P.powerUsed = true;
+  P.hp = Math.min(P.maxHp, P.hp + 3);
+  floatText($("playerPortrait"), "+3", "healFloat");
+  burst($("playerPortrait"), ["#7fe6ae","#ffd873","#ff9ecb"]);
+  log("Bloom hero power: +3 HP ✿"); beep(720, .3);
+  render();
+});
+$("soundBtn").addEventListener("click", () => {
+  S.sound = !S.sound;
+  $("soundBtn").textContent = S.sound ? "♪" : "✕";
+  if (S.sound) beep(660, .12);
+});
+document.querySelectorAll(".diffBtn").forEach(b => b.addEventListener("click", () => {
+  S.diff = b.dataset.diff;
+  document.querySelectorAll(".diffBtn").forEach(x => x.classList.toggle("on", x === b));
+  beep(587, .1);
+}));
 document.addEventListener("keydown", e => {
   if (S.phase === "title" && (e.key === "Enter" || e.key === " ")){ startGame(); return; }
   if (S.phase === "over" && e.key === "Enter"){ startGame(); return; }
@@ -588,7 +710,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function enemyTurn(){
   S.phase = "enemy"; S.selected = null; S.targetingSpell = null; S.busy = true;
   const E = S.enemy, P = S.player;
-  E.maxMana = Math.min(10, E.maxMana + 1); E.mana = E.maxMana;
+  E.maxMana = Math.min(10, E.maxMana + 1); E.mana = E.maxMana; E.powerUsed = false;
   draw(E, 1);
   E.board.forEach(c => { c.sick = false; c.canAttack = true; });
   render();
@@ -607,7 +729,8 @@ async function enemyTurn(){
     E.hand = E.hand.filter(c => c !== card);
     if (!card.spell) summon(E, card);
     else if (card.spell === "damage"){
-      const killable = P.board.filter(c => c.hp <= card.n).sort((a, b) => b.atk - a.atk)[0];
+      const killable = P.board.filter(c => c.hp <= card.n && (c.atk >= 3 || (c.kw && c.kw.includes("taunt"))))
+        .sort((a, b) => ((b.kw && b.kw.includes("taunt")) - (a.kw && a.kw.includes("taunt"))) || b.atk - a.atk)[0];
       if (killable) castSpell(E, P, card, killable, null);
       else if (P.hp <= card.n || !P.board.length) castSpell(E, P, card, null, true);
       else castSpell(E, P, card, P.board.slice().sort((a, b) => b.atk - a.atk)[0], null);
@@ -616,16 +739,36 @@ async function enemyTurn(){
     if (S.phase !== "enemy") return;
     await wait(620);
   }
-  // attack: trade into threats it can kill, else go face
+  // hero power: Witch mends herself when hurt (not on Sprout difficulty)
+  if (S.diff !== "easy" && !E.powerUsed && E.mana >= 2 && E.hp <= E.maxHp - 6 && S.phase === "enemy"){
+    E.mana -= 2; E.powerUsed = true;
+    E.hp = Math.min(E.maxHp, E.hp + 3);
+    floatText($("enemyPortrait"), "+3", "healFloat");
+    log("Witch uses Bloom: +3 HP"); render(); await wait(520);
+  }
+  // attack: lethal first, respect Taunt, take free/value trades, else go face
+  const faceDamage = E.board.filter(c => c.canAttack && c.hp > 0).reduce((t, c) => t + c.atk, 0);
+  const lethal = !tauntsOf(P).length && faceDamage >= P.hp;
   for (const atk of E.board.slice()){
     if (S.phase !== "enemy") return;
     if (!atk.canAttack || atk.hp <= 0) continue;
-    const killable = P.board.filter(c => c.hp <= atk.atk && c.atk >= 3)
-      .sort((a, b) => b.atk - a.atk)[0];
-    if (killable && rnd() < 0.8) attack(E, atk, P, killable);
-    else if (P.board.length && rnd() < 0.25)
-      attack(E, atk, P, P.board[(rnd() * P.board.length) | 0]);
-    else attack(E, atk, P, null);
+    const taunts = tauntsOf(P);
+    if (lethal && !taunts.length){ attack(E, atk, P, null); }
+    else if (taunts.length){
+      const killableTaunt = taunts.filter(c => c.hp <= atk.atk).sort((a, b) => b.atk - a.atk)[0];
+      attack(E, atk, P, killableTaunt || taunts.slice().sort((a, b) => a.hp - b.hp)[0]);
+    } else {
+      // free trade: kills a threat and survives; value trade: kills a bigger threat
+      const free = P.board.filter(c => c.hp <= atk.atk && c.atk < atk.hp && c.atk >= 3)
+        .sort((a, b) => b.atk - a.atk)[0];
+      const value = P.board.filter(c => c.hp <= atk.atk && c.atk >= atk.atk + 2)
+        .sort((a, b) => b.atk - a.atk)[0];
+      const smart = S.diff === "easy" ? 0.35 : S.diff === "hard" ? 0.97 : 0.85;
+      if ((free || value) && rnd() < smart) attack(E, atk, P, free || value);
+      else if (P.board.length && rnd() < (S.diff === "easy" ? 0.4 : 0.12))
+        attack(E, atk, P, P.board[(rnd() * P.board.length) | 0]);
+      else attack(E, atk, P, null);
+    }
     render();
     await wait(560);
   }
@@ -633,11 +776,12 @@ async function enemyTurn(){
   // back to player
   S.round++;
   S.player.maxMana = Math.min(10, S.player.maxMana + 1);
-  S.player.mana = S.player.maxMana;
+  S.player.mana = S.player.maxMana; S.player.powerUsed = false;
   draw(S.player, 1);
   S.player.board.forEach(c => { c.sick = false; c.canAttack = true; });
   S.phase = "player"; S.busy = false;
   log("— Round " + S.round + ": your turn —");
+  const tb = $("turnBanner"); tb.classList.remove("pop"); void tb.offsetWidth; tb.classList.add("pop");
   beep(587, .15);
   render();
 }
@@ -655,6 +799,7 @@ function checkEnd(){
     $("endScore").textContent = S.score;
     $("endRounds").textContent = S.round;
     $("endHp").textContent = Math.max(0, S.player.hp);
+    $("endSub").textContent += " · " + S.stats.summoned + " summoned · " + S.stats.dealt + " damage dealt · " + S.stats.slain + " thorns slain";
     setTimeout(() => { $("endScreen").classList.remove("hidden"); render(); }, 650);
     beep(win ? 784 : 196, .5, "triangle");
     if (win) setTimeout(() => beep(1046, .5, "triangle"), 220);
@@ -663,6 +808,9 @@ function checkEnd(){
 function startGame(){
   S.player = newSide(true); S.enemy = newSide(false);
   S.round = 1; S.score = 0; S.selected = null; S.targetingSpell = null; S.busy = false;
+  S.stats = {summoned:0, dealt:0, slain:0};
+  if (S.diff === "easy"){ S.enemy.hp = 26; S.enemy.maxHp = 26; }
+  if (S.diff === "hard"){ S.enemy.hp = 34; S.enemy.maxHp = 34; }
   S.player.maxMana = 1; S.player.mana = 1;
   draw(S.player, 4); draw(S.enemy, 5); // Witch draws one extra as second player
   $("log").innerHTML = "";
@@ -724,9 +872,10 @@ function stage(shot){
     S.round = 7; S.score = 485;
     P.hp = shot === "lose" ? 0 : 21; E.hp = shot === "win" ? 0 : 14;
     P.maxMana = 7; P.mana = 4; E.maxMana = 7; E.mana = 2;
-    put(E, "owl"); put(E, "fox", 2); put(E, "shroom");
-    put(P, "deer"); put(P, "frog", 3); put(P, "bee", 0, true);
-    P.hand = [{...byId("bolt")}, {...byId("dragon")}, {...byId("bloom")}, {...byId("sprout")}, {...byId("rain")}];
+    put(E, "owl"); put(E, "fox", 2); put(E, "turtle");
+    put(P, "deer"); put(P, "frog", 3); put(P, "bee");
+    P.hand = [{...byId("bolt")}, {...byId("dragon")}, {...byId("bloom")}, {...byId("fox")}, {...byId("rain")}];
+    S.stats = {summoned:9, dealt:26, slain:5};
     E.hand = [{...byId("moon")}, {...byId("turtle")}, {...byId("thorn")}, {...byId("owl")}];
     P.deck = P.deck.slice(0, 13); E.deck = E.deck.slice(0, 12);
     $("log").innerHTML = "";

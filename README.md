@@ -1,5 +1,10 @@
 # Verdant Duel
 
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/xuekaiyou3-web/verdant-duel/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/xuekaiyou3-web/verdant-duel/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+
+
 An original garden-spirit card battler, built for make.fun's
 [Make the best card game](https://make.fun/bounty/best-card-game-20261218-0000) bounty.
 MIT licensed. No libraries, no network requests — it plays offline from its own files.
